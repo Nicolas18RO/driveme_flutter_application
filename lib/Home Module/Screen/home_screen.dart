@@ -6,7 +6,7 @@ import 'package:latlong2/latlong.dart';
 const MAPBOX_ACCESS_TOKEN =
     'pk.eyJ1Ijoibmljb2xhczExOHJvIiwiYSI6ImNtYmtjN2xwZzA3Z3Yya3B4cmpldXZsNWsifQ.5O7yMEJ2kWanOhBfugmNvw';
 
-const myPosition = LatLng(5.3093300, -73.8157500);
+const myPosition = LatLng(5.309026, -73.817871);
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

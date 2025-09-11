@@ -131,6 +131,29 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> iniciarSesionConGoogle() async {
+    showDialog(
+      context: context,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    );
+    try {
+      UserCredential userCredential = await AuthService().singInWithGoogle();
+      User? user = userCredential.user;
+      Navigator.pop(context); // Close loading
+      if (user != null) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const RoleSelectionScreen()),
+        );
+      } else {
+        mostrarMensajeError(context, "No se pudo iniciar sesión con Google.");
+      }
+    } catch (e) {
+      Navigator.pop(context);
+      mostrarMensajeError(context, "Error: $e");
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -196,8 +219,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           ImageLoginOption(
-                              onTap: AuthService().singInWithGoogle,
-                              imagePath: 'lib/Images/Google_Logo.png'),
+                            onTap: iniciarSesionConGoogle,
+                            imagePath: 'lib/Images/Google_Logo.png',
+                          ),
                         ],
                       ),
 
