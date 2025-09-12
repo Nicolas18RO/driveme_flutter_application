@@ -1,4 +1,3 @@
-import 'package:drive_me_application_v02/Home%20Module/Screen/home_screen.dart';
 import 'package:drive_me_application_v02/Login%20Module/Model/login_view_model.dart';
 import 'package:drive_me_application_v02/Login%20Module/View/auth_screen.dart';
 import 'package:drive_me_application_v02/firebase_options.dart';
