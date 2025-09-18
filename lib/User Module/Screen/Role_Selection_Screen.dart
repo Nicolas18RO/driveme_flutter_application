@@ -69,23 +69,11 @@ class RoleSelectionScreen extends StatelessWidget {
                                 //My button Pasajero
                                 MyButton(
                                   onTap: () {
-                                    TextEditingController _documentController =
-                                        TextEditingController();
-                                    TextEditingController _nameController =
-                                        TextEditingController();
-                                    TextEditingController _phoneController =
-                                        TextEditingController();
-                                    TextEditingController _emailController =
-                                        TextEditingController();
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => CustomersRole(
-                                          documentCustomer: _documentController,
-                                          nameCustomer: _nameController,
-                                          phoneCustomer: _phoneController,
-                                          emailCustomer: _emailController,
-                                        ),
+                                        builder: (context) =>
+                                            const CustomersRole(),
                                       ),
                                     );
                                   },
@@ -95,26 +83,10 @@ class RoleSelectionScreen extends StatelessWidget {
                                 //My button Conductor
                                 MyButton(
                                   onTap: () {
-                                    TextEditingController _documentController =
-                                        TextEditingController();
-                                    TextEditingController _nameController =
-                                        TextEditingController();
-                                    TextEditingController _phoneController =
-                                        TextEditingController();
-                                    TextEditingController _emailController =
-                                        TextEditingController();
-                                    TextEditingController _vehicleController =
-                                        TextEditingController();
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => DriversRole(
-                                          documentDriver: _documentController,
-                                          nameDriver: _nameController,
-                                          phoneDriver: _phoneController,
-                                          emailDriver: _emailController,
-                                          soatVehicle: _vehicleController,
-                                        ),
+                                        builder: (context) => DriversRole(),
                                       ),
                                     );
                                   },

@@ -11,18 +11,28 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
-class CustomersRole extends StatelessWidget {
-  final TextEditingController documentCustomer;
-  final TextEditingController nameCustomer;
-  final TextEditingController phoneCustomer;
-  final TextEditingController emailCustomer;
+class CustomersRole extends StatefulWidget {
+  const CustomersRole({
+    super.key,
+  });
 
-  const CustomersRole(
-      {super.key,
-      required this.nameCustomer,
-      required this.phoneCustomer,
-      required this.emailCustomer,
-      required this.documentCustomer});
+  @override
+  State<CustomersRole> createState() => _CustomersRoleState();
+}
+
+class _CustomersRoleState extends State<CustomersRole> {
+  final TextEditingController documentCustomer = TextEditingController();
+  final TextEditingController nameCustomer = TextEditingController();
+  final TextEditingController phoneCustomer = TextEditingController();
+  final TextEditingController emailCustomer = TextEditingController();
+  @override
+  void dispose() {
+    documentCustomer.dispose();
+    nameCustomer.dispose();
+    phoneCustomer.dispose();
+    emailCustomer.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +71,8 @@ class CustomersRole extends StatelessWidget {
                     const SizedBox(height: 20),
 
                     const MyText(
-                        texto: 'Completa todos los campos: ', fontSizeText: 20),
+                        texto: 'Información Personal Pasajero: ',
+                        fontSizeText: 20),
 
                     const SizedBox(height: 20),
                     ContainerBlur(
@@ -70,22 +81,73 @@ class CustomersRole extends StatelessWidget {
                         child: Column(
                           children: [
                             //TextFiel document Customer
-                            MyTextField(
-                                controller: documentCustomer,
-                                obscureText: false,
-                                hintText: 'Documento de identidad'),
+                            Row(
+                              children: [
+                                const SizedBox(
+                                  width: 10,
+                                ),
+                                const Icon(
+                                  Icons.badge,
+                                  size: 28,
+                                  color: Colors.white,
+                                ),
+                                Flexible(
+                                  flex: 1,
+                                  child: MyTextField(
+                                    controller: documentCustomer,
+                                    obscureText: false,
+                                    hintText: 'Documento de identidad',
+                                    keyboardType: TextInputType.number,
+                                  ),
+                                ),
+                              ],
+                            ),
 
                             //TextFiel nameFull Customer
-                            MyTextField(
-                                controller: nameCustomer,
-                                obscureText: false,
-                                hintText: 'Nombre Completo'),
+                            Row(
+                              children: [
+                                const SizedBox(
+                                  width: 10,
+                                ),
+                                const Icon(
+                                  Icons.person,
+                                  size: 28,
+                                  color: Colors.white,
+                                ),
+                                Flexible(
+                                  flex: 2,
+                                  child: MyTextField(
+                                    controller: nameCustomer,
+                                    obscureText: false,
+                                    hintText: 'Nombre Completo',
+                                    keyboardType: TextInputType.text,
+                                  ),
+                                ),
+                              ],
+                            ),
 
                             //TextField phone Customer
-                            MyTextField(
-                                controller: phoneCustomer,
-                                obscureText: false,
-                                hintText: 'Numero de telefono'),
+                            Row(
+                              children: [
+                                const SizedBox(
+                                  width: 10,
+                                ),
+                                const Icon(
+                                  Icons.phone,
+                                  size: 28,
+                                  color: Colors.white,
+                                ),
+                                Flexible(
+                                  flex: 2,
+                                  child: MyTextField(
+                                    controller: phoneCustomer,
+                                    obscureText: false,
+                                    hintText: 'Numero de telefono',
+                                    keyboardType: TextInputType.number,
+                                  ),
+                                ),
+                              ],
+                            ),
 
                             //TextField email Customer
                             // MyTextField(
@@ -130,7 +192,8 @@ class CustomersRole extends StatelessWidget {
                                     Navigator.pushReplacement(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => HomeScreen(),
+                                        builder: (context) =>
+                                            const HomeScreen(),
                                       ),
                                     );
                                   } catch (e) {

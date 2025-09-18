@@ -4,12 +4,14 @@ class MyTextField extends StatelessWidget {
   final TextEditingController? controller;
   final String hintText;
   final bool obscureText;
+  final TextInputType keyboardType;
 
   const MyTextField(
       {super.key,
       required this.controller,
       required this.obscureText,
-      required this.hintText});
+      required this.hintText,
+      required this.keyboardType});
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +20,7 @@ class MyTextField extends StatelessWidget {
       child: TextField(
         controller: controller,
         obscureText: obscureText,
+        keyboardType: keyboardType,
         style: const TextStyle(color: Color(0xfff7e6ff)),
         decoration: InputDecoration(
             hintText: hintText,

@@ -12,20 +12,27 @@ import 'package:http/http.dart' as http;
 import '../Data/Repositories/driver_repositories_impl.dart';
 import '../Domain/Use Cases/create_new_driver_usecase.dart';
 
-class DriversRole extends StatelessWidget {
-  final TextEditingController documentDriver;
-  final TextEditingController nameDriver;
-  final TextEditingController phoneDriver;
-  final TextEditingController emailDriver;
-  final TextEditingController soatVehicle;
+class DriversRole extends StatefulWidget {
+  const DriversRole({super.key});
 
-  const DriversRole(
-      {super.key,
-      required this.nameDriver,
-      required this.phoneDriver,
-      required this.emailDriver,
-      required this.documentDriver,
-      required this.soatVehicle});
+  @override
+  State<DriversRole> createState() => _DriversRoleState();
+}
+
+class _DriversRoleState extends State<DriversRole> {
+  final TextEditingController documentDriver = TextEditingController();
+  final TextEditingController nameDriver = TextEditingController();
+  final TextEditingController phoneDriver = TextEditingController();
+  final TextEditingController emailDriver = TextEditingController();
+  final TextEditingController soatVehicle = TextEditingController();
+
+  void dispose() {
+    documentDriver.dispose();
+    nameDriver.dispose();
+    phoneDriver.dispose();
+    emailDriver.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,21 +81,27 @@ class DriversRole extends StatelessWidget {
                           children: [
                             //TextFiel document Driver
                             MyTextField(
-                                controller: documentDriver,
-                                obscureText: false,
-                                hintText: 'Documento de identidad'),
+                              controller: documentDriver,
+                              obscureText: false,
+                              hintText: 'Documento de identidad',
+                              keyboardType: TextInputType.number,
+                            ),
 
                             //TextFiel nameFull Driver
                             MyTextField(
-                                controller: nameDriver,
-                                obscureText: false,
-                                hintText: 'Nombre Completo'),
+                              controller: nameDriver,
+                              obscureText: false,
+                              hintText: 'Nombre Completo',
+                              keyboardType: TextInputType.text,
+                            ),
 
                             //TextField phone Driver
                             MyTextField(
-                                controller: phoneDriver,
-                                obscureText: false,
-                                hintText: 'Numero de telefono'),
+                              controller: phoneDriver,
+                              obscureText: false,
+                              hintText: 'Numero de telefono',
+                              keyboardType: TextInputType.number,
+                            ),
 
                             //TextField email Driver
                             // MyTextField(

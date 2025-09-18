@@ -71,9 +71,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                                 //TextFiel e-mail
                                 MyTextField(
-                                    controller: viewModel.emailController,
-                                    obscureText: false,
-                                    hintText: 'e-mail'),
+                                  controller: viewModel.emailController,
+                                  obscureText: false,
+                                  hintText: 'e-mail',
+                                  keyboardType: TextInputType.text,
+                                ),
 
                                 //TextFiel Passsword
                                 MyTextFielPassword(

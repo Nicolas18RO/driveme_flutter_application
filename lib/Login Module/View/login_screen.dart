@@ -87,6 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: emailController,
                           obscureText: false,
                           hintText: 'e-mail',
+                          keyboardType: TextInputType.text,
                         ),
                         // TextField Password
                         MyTextFielPassword(

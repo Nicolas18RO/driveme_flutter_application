@@ -106,21 +106,27 @@ class _VehicleDriverScreenState extends State<VehicleDriverScreen> {
 
                               //TextFiel Plate of Vehicle
                               MyTextField(
-                                  controller: plateVehicle,
-                                  obscureText: false,
-                                  hintText: 'Placa del vehiculo'),
+                                controller: plateVehicle,
+                                obscureText: false,
+                                hintText: 'Placa del vehiculo',
+                                keyboardType: TextInputType.text,
+                              ),
 
                               //TextField model of vehicle
                               MyTextField(
-                                  controller: modelVehicle,
-                                  obscureText: false,
-                                  hintText: 'Modelo de vehiculo'),
+                                controller: modelVehicle,
+                                obscureText: false,
+                                hintText: 'Modelo de vehiculo',
+                                keyboardType: TextInputType.text,
+                              ),
 
                               //TextField year of vehicle
                               MyTextField(
-                                  controller: yearVehicle,
-                                  obscureText: false,
-                                  hintText: 'Año del vehiculo'),
+                                controller: yearVehicle,
+                                obscureText: false,
+                                hintText: 'Año del vehiculo',
+                                keyboardType: TextInputType.number,
+                              ),
 
                               MyTextFieldDate(
                                 controller: soatVehicle,
