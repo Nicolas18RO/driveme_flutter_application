@@ -68,29 +68,26 @@ class _CustomersRoleState extends State<CustomersRole> {
                     //Logo
                     const SizedBox(height: 30),
                     const Logo(),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 50),
 
-                    const MyText(
-                        texto: 'Información Personal Pasajero: ',
-                        fontSizeText: 20),
-
-                    const SizedBox(height: 20),
                     ContainerBlur(
                         widthContainerBlur: 300,
                         heigthContainerBlur: 430,
                         child: Column(
                           children: [
+                            const SizedBox(height: 20),
+                            const MyText(
+                                texto: 'Información Personal: ',
+                                fontSizeText: 20),
+                            const SizedBox(height: 20),
                             //TextFiel document Customer
                             Row(
                               children: [
                                 const SizedBox(
                                   width: 10,
                                 ),
-                                const Icon(
-                                  Icons.badge,
-                                  size: 28,
-                                  color: Colors.white,
-                                ),
+                                Image.asset('lib/Images/icon_document.png',
+                                    width: 28, height: 28, color: Colors.white),
                                 Flexible(
                                   flex: 1,
                                   child: MyTextField(
@@ -109,11 +106,8 @@ class _CustomersRoleState extends State<CustomersRole> {
                                 const SizedBox(
                                   width: 10,
                                 ),
-                                const Icon(
-                                  Icons.person,
-                                  size: 28,
-                                  color: Colors.white,
-                                ),
+                                Image.asset('lib/Images/icon_name.png',
+                                    width: 28, height: 28, color: Colors.white),
                                 Flexible(
                                   flex: 2,
                                   child: MyTextField(
@@ -132,11 +126,8 @@ class _CustomersRoleState extends State<CustomersRole> {
                                 const SizedBox(
                                   width: 10,
                                 ),
-                                const Icon(
-                                  Icons.phone,
-                                  size: 28,
-                                  color: Colors.white,
-                                ),
+                                Image.asset('lib/Images/icon_phone.png',
+                                    width: 28, height: 28, color: Colors.white),
                                 Flexible(
                                   flex: 2,
                                   child: MyTextField(
@@ -148,12 +139,6 @@ class _CustomersRoleState extends State<CustomersRole> {
                                 ),
                               ],
                             ),
-
-                            //TextField email Customer
-                            // MyTextField(
-                            //     controller: emailCustomer,
-                            //     obscureText: false,
-                            //     hintText: 'Correo Electronico'),
 
                             const SizedBox(
                               height: 20,

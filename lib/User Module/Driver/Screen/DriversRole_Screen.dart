@@ -68,46 +68,77 @@ class _DriversRoleState extends State<DriversRole> {
                     //Logo
                     const SizedBox(height: 30),
                     const Logo(),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 50),
 
-                    const MyText(
-                        texto: 'Completa todos los campos: ', fontSizeText: 20),
-
-                    const SizedBox(height: 20),
                     ContainerBlur(
                         widthContainerBlur: 300,
                         heigthContainerBlur: 430,
                         child: Column(
                           children: [
+                            const SizedBox(height: 20),
+                            const MyText(
+                                texto: 'Información Personal: ',
+                                fontSizeText: 20),
+                            const SizedBox(height: 20),
                             //TextFiel document Driver
-                            MyTextField(
-                              controller: documentDriver,
-                              obscureText: false,
-                              hintText: 'Documento de identidad',
-                              keyboardType: TextInputType.number,
+                            Row(
+                              children: [
+                                const SizedBox(
+                                  width: 10,
+                                ),
+                                Image.asset('lib/Images/icon_document.png',
+                                    width: 28, height: 28, color: Colors.white),
+                                Flexible(
+                                  flex: 1,
+                                  child: MyTextField(
+                                    controller: documentDriver,
+                                    obscureText: false,
+                                    hintText: 'Documento de identidad',
+                                    keyboardType: TextInputType.number,
+                                  ),
+                                ),
+                              ],
                             ),
 
                             //TextFiel nameFull Driver
-                            MyTextField(
-                              controller: nameDriver,
-                              obscureText: false,
-                              hintText: 'Nombre Completo',
-                              keyboardType: TextInputType.text,
+                            Row(
+                              children: [
+                                const SizedBox(
+                                  width: 10,
+                                ),
+                                Image.asset('lib/Images/icon_name.png',
+                                    width: 28, height: 28, color: Colors.white),
+                                Flexible(
+                                  flex: 1,
+                                  child: MyTextField(
+                                    controller: nameDriver,
+                                    obscureText: false,
+                                    hintText: 'Nombre Completo',
+                                    keyboardType: TextInputType.text,
+                                  ),
+                                ),
+                              ],
                             ),
 
                             //TextField phone Driver
-                            MyTextField(
-                              controller: phoneDriver,
-                              obscureText: false,
-                              hintText: 'Numero de telefono',
-                              keyboardType: TextInputType.number,
+                            Row(
+                              children: [
+                                const SizedBox(
+                                  width: 10,
+                                ),
+                                Image.asset('lib/Images/icon_phone.png',
+                                    width: 28, height: 28, color: Colors.white),
+                                Flexible(
+                                  flex: 1,
+                                  child: MyTextField(
+                                    controller: phoneDriver,
+                                    obscureText: false,
+                                    hintText: 'Numero de telefono',
+                                    keyboardType: TextInputType.number,
+                                  ),
+                                ),
+                              ],
                             ),
-
-                            //TextField email Driver
-                            // MyTextField(
-                            //     controller: emailDriver,
-                            //     obscureText: false,
-                            //     hintText: 'Correo Electronico'),
 
                             const SizedBox(
                               height: 20,

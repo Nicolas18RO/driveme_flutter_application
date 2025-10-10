@@ -34,9 +34,13 @@ class _MyTextFielPasswordState extends State<MyTextFielPassword> {
           focusedBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.grey.shade200)),
           suffixIcon: IconButton(
-            icon: Icon(
-              obscureText ? Icons.visibility : Icons.visibility_off,
+            icon: Image.asset(
+              obscureText
+                  ? 'lib/Images/icon_lock.png' // Icono para contraseña oculta
+                  : 'lib/Images/icon_unlock.png',
               color: Colors.white,
+              width: 24,
+              height: 24, // Icono para contraseña visible
             ),
             onPressed: () {
               setState(() {
