@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:drive_me_application_v02/User%20Module/Customer/Data/DataSources/customer_remote_datasource.dart';
 import 'package:drive_me_application_v02/User%20Module/Customer/Data/Models/customer_model.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 class CustomerRemoteDataSourceImpl implements CustomerRemoteDataSource {
@@ -35,17 +36,19 @@ class CustomerRemoteDataSourceImpl implements CustomerRemoteDataSource {
 
   @override
   Future<void> createCustomer(CustomerModel customer) async {
+    final uri = Uri.parse(baseUrl);
+    final body = jsonEncode(customer.toJson());
+    debugPrint('POST $uri');
+    debugPrint('Request body: $body');
     final response = await client.post(
-      Uri.parse(baseUrl),
+      uri,
       headers: {'Content-Type': 'application/json'},
-      body: json.encode(customer.toJson()),
+      body: body,
     );
-
-    print("Response status: ${response.statusCode}");
-    print("Response body: ${response.body}");
-
-    if (response.statusCode != 201) {
-      throw Exception('Failed to create customer');
+    debugPrint('Response status: ${response.statusCode}');
+    debugPrint('Response body: ${response.body}');
+    if (response.statusCode != 201 && response.statusCode != 200) {
+      throw Exception('Failed to create customer: ${response.body}');
     }
   }
 

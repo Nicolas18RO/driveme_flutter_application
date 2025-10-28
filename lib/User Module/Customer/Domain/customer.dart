@@ -6,6 +6,7 @@ class Customer {
   final String phone_customer;
   final String document_customer;
   final String email_customer;
+  final int role;
 
   Customer({
     required this.id_customer,
@@ -13,5 +14,6 @@ class Customer {
     required this.phone_customer,
     required this.document_customer,
     required this.email_customer,
+    this.role = 2,
   });
 }

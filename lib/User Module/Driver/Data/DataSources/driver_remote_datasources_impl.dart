@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'package:drive_me_application_v02/User%20Module/Driver/Data/DataSources/driver_remote_datasource.dart';
-import 'package:drive_me_application_v02/User%20Module/Driver/Data/Models/driver_model.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../Models/driver_model.dart';
 
 class DriverRemoteDataSourceImpl implements DriverRemoteDataSource {
   final http.Client client;
+  final String baseUrl = 'http://10.0.2.2:8000/api/driver/';
 
   DriverRemoteDataSourceImpl({required this.client});
-
-  final String baseUrl = 'http://10.0.2.2:8000/api/driver/';
 
   @override
   Future<List<DriverModel>> getAllDrivers() async {
@@ -34,19 +34,27 @@ class DriverRemoteDataSourceImpl implements DriverRemoteDataSource {
   }
 
   @override
-  Future<void> createDriver(DriverModel driver) async {
+  Future<DriverModel> createDriver(DriverModel driver) async {
+    final uri = Uri.parse(baseUrl);
+    final body = jsonEncode(driver.toJson());
+    debugPrint('POST $uri');
+    debugPrint('Request body: $body');
+
     final response = await client.post(
-      Uri.parse(baseUrl),
+      uri,
       headers: {'Content-Type': 'application/json'},
-      body: json.encode(driver.toJson()),
+      body: body,
     );
 
-    print("Response status: ${response.statusCode}");
-    print("Response body: ${response.body}");
+    debugPrint('Response status: ${response.statusCode}');
+    debugPrint('Response body: ${response.body}');
 
-    if (response.statusCode != 201) {
-      throw Exception('Failed to create driver');
+    if (response.statusCode != 201 && response.statusCode != 200) {
+      throw Exception('Failed to create driver: ${response.body}');
     }
+
+    final Map<String, dynamic> json = jsonDecode(response.body);
+    return DriverModel.fromJson(json);
   }
 
   @override

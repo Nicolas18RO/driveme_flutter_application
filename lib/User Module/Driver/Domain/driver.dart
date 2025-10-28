@@ -6,6 +6,7 @@ class Driver {
   final String full_name_driver;
   final String email_driver;
   final String phone_driver;
+  final int role;
 
   Driver({
     required this.id_drive,
@@ -13,5 +14,6 @@ class Driver {
     required this.full_name_driver,
     required this.email_driver,
     required this.phone_driver,
+    this.role = 1,
   });
 }

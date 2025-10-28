@@ -22,7 +22,8 @@ class MyTextFieldDate extends StatelessWidget {
         controller: controller,
         obscureText: obscureText,
         readOnly: isDate,
-        style: const TextStyle(color: Color(0xfff7e6ff)),
+        style: const TextStyle(
+            color: Color(0xfff7e6ff), fontWeight: FontWeight.bold),
         decoration: InputDecoration(
           hintText: hintText,
           hintStyle: TextStyle(color: Colors.grey.shade200),

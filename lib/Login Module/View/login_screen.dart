@@ -65,10 +65,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Logo(),
                   const SizedBox(height: 20),
                   // ContainerBlur
-                  SingleChildScrollView(
-                    child: ContainerBlur(
-                      heigthContainerBlur: 480,
-                      widthContainerBlur: 300,
+                  ContainerBlur(
+                    heigthContainerBlur: 480,
+                    widthContainerBlur: 300,
+                    child: SingleChildScrollView(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

@@ -3,13 +3,13 @@ import 'package:drive_me_application_v02/Componets/MyText.dart';
 import 'package:drive_me_application_v02/Componets/MyTextField.dart';
 import 'package:drive_me_application_v02/Componets/myTextFieldDate.dart';
 import 'package:drive_me_application_v02/Login%20Module/Style/background_style.dart';
-import 'package:drive_me_application_v02/User%20Module/Driver/Vehicle/Data/DataSources/vehicle_remote_datasources_impl.dart';
-import 'package:drive_me_application_v02/User%20Module/Driver/Vehicle/Data/Repository/vehicle_repositories_impl.dart';
-import 'package:drive_me_application_v02/User%20Module/Driver/Vehicle/Domain/Use%20Cases/create_new_vehicle_usecase.dart';
-import 'package:drive_me_application_v02/User%20Module/Driver/Vehicle/Domain/vehicle.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:drive_me_application_v02/User%20Module/Driver/Vehicle/Services/uppercase.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:flutter/services.dart';
+import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
+
+import '../Models/vehicle_view_model.dart';
 
 class VehicleDriverScreen extends StatefulWidget {
   const VehicleDriverScreen({
@@ -21,229 +21,359 @@ class VehicleDriverScreen extends StatefulWidget {
 }
 
 class _VehicleDriverScreenState extends State<VehicleDriverScreen> {
-  final TextEditingController documentDriver = TextEditingController();
-  final TextEditingController plateVehicle = TextEditingController();
-  final TextEditingController modelVehicle = TextEditingController();
-  final TextEditingController yearVehicle = TextEditingController();
-  final TextEditingController soatVehicle = TextEditingController();
-  final TextEditingController tecnicoMecanicaVehicle = TextEditingController();
-
-  final List<String> vehicleTypes = ['Taxi', 'Taxi Camioneta', 'Furgon'];
-  String? selectedVehicle;
-
-  DateTime? _parseVehicleDate(String dateText) {
-    if (dateText.isEmpty) return null;
-
-    try {
-      // Matches the format used in MyTextFieldDate (dd/mm/yyyy)
-      final parts = dateText.split('/');
-      if (parts.length != 3) return null;
-
-      final day = int.parse(parts[0]);
-      final month = int.parse(parts[1]);
-      final year = int.parse(parts[2]);
-
-      return DateTime(year, month, day);
-    } catch (e) {
-      debugPrint('Error parsing vehicle date: $e');
-      return null;
-    }
-  }
-
-  //========================================================================================================
+  final PinTheme defaultPinTheme = PinTheme(
+    width: 35,
+    height: 51,
+    textStyle: const TextStyle(
+        fontSize: 22, color: Color(0xFF39006F), fontWeight: FontWeight.bold),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFAF4FF),
+      border: Border.all(color: const Color(0xFFE8D0FF)),
+      borderRadius: BorderRadius.circular(10),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: <Widget>[
-          //Background
-          const Background(),
+    return ChangeNotifierProvider(
+      create: (_) => VehicleSelectionViewModel(),
+      child: Consumer<VehicleSelectionViewModel>(
+        builder: (context, vm, child) {
+          return Scaffold(
+            body: Stack(
+              children: <Widget>[
+                //Background
+                const Background(),
 
-          //ContainerBackground top-right
-          Positioned(
-              top: -60,
-              right: 240,
-              child: Transform.rotate(
-                angle: 5,
-                child: const ContainerBackground(),
-              )),
+                //ContainerBackground top-right
+                Positioned(
+                    top: -60,
+                    right: 240,
+                    child: Transform.rotate(
+                      angle: 5,
+                      child: const ContainerBackground(),
+                    )),
 
-          //ContainerBackground top-right
-          Positioned(
-              top: -150,
-              right: 80,
-              child: Transform.rotate(
-                angle: 9,
-                child: const ContainerBackground(),
-              )),
+                //ContainerBackground top-right
+                Positioned(
+                    top: -150,
+                    right: 80,
+                    child: Transform.rotate(
+                      angle: 9,
+                      child: const ContainerBackground(),
+                    )),
 
-          Align(
-            child: SingleChildScrollView(
-              child: Center(
-                child: Column(
-                  children: [
-                    //Logo
-                    const SizedBox(height: 30),
-                    const Logo(),
-                    const SizedBox(height: 20),
+                Align(
+                  child: SingleChildScrollView(
+                    child: Center(
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 30),
+                          //const Logo(),
+                          const SizedBox(height: 20),
+                          const MyText(
+                              texto: 'Información del Vehiculo: ',
+                              fontSizeText: 20),
+                          const SizedBox(height: 20),
 
-                    const MyText(
-                        texto: 'Información del Vehiculo: ', fontSizeText: 20),
+                          // Card / blur container with vehicle selection
+                          ContainerBlur(
+                            widthContainerBlur:
+                                MediaQuery.of(context).size.width * 0.85,
+                            heigthContainerBlur:
+                                MediaQuery.of(context).size.height * 0.85,
+                            child: SingleChildScrollView(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                child: Center(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const SizedBox(height: 8),
+                                      // Vehicle Type Selection TEXT//
+                                      const Center(
+                                        child: MyText(
+                                            texto: 'Tipo de Vehiculo:',
+                                            fontSizeText: 12),
+                                      ),
+                                      const SizedBox(height: 12),
 
-                    const SizedBox(height: 20),
-                    ContainerBlur(
-                        widthContainerBlur: 300,
-                        heigthContainerBlur: 430,
-                        child: SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              const SizedBox(
-                                height: 20,
-                              ),
-                              //Dropdown Menu - Type of vehicle
-                              DropDownMenu_TypeVehicle(context),
+                                      // RadioListTile list for vehicle selection //
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          children: vm.vehicles.map((vehicle) {
+                                            final bool isSelected =
+                                                vm.selectedVehicle == vehicle;
 
-                              //TextFiel Plate of Vehicle
-                              MyTextField(
-                                controller: plateVehicle,
-                                obscureText: false,
-                                hintText: 'Placa del vehiculo',
-                                keyboardType: TextInputType.text,
-                              ),
-
-                              //TextField model of vehicle
-                              MyTextField(
-                                controller: modelVehicle,
-                                obscureText: false,
-                                hintText: 'Modelo de vehiculo',
-                                keyboardType: TextInputType.text,
-                              ),
-
-                              //TextField year of vehicle
-                              MyTextField(
-                                controller: yearVehicle,
-                                obscureText: false,
-                                hintText: 'Año del vehiculo',
-                                keyboardType: TextInputType.number,
-                              ),
-
-                              MyTextFieldDate(
-                                controller: soatVehicle,
-                                obscureText: false,
-                                hintText: 'Expiración SOAT',
-                                isDate: true,
-                              ),
-
-                              MyTextFieldDate(
-                                controller: tecnicoMecanicaVehicle,
-                                obscureText: false,
-                                hintText: 'Expiracion Técnico-Mecánica',
-                                isDate: true,
-                              ),
-
-                              const SizedBox(
-                                height: 20,
-                              ),
-
-                              MyButton(
-                                  onTap: () async {
-                                    final String userEmail = FirebaseAuth
-                                        .instance.currentUser!.email!;
-
-                                    final vehicle = Vehicle(
-                                      plate: plateVehicle.text,
-                                      driver: 0,
-                                      model: modelVehicle.text,
-                                      typeVehicle: 0,
-                                      year: yearVehicle.text,
-                                      soatExpiration:
-                                          _parseVehicleDate(soatVehicle.text),
-                                      tecnicoMecanicaExpiration:
-                                          _parseVehicleDate(
-                                              tecnicoMecanicaVehicle.text),
-                                    );
-
-                                    final client = http.Client();
-                                    final dataSource =
-                                        VehicleRemoteDataSourceImpl(
-                                            client: client);
-                                    final repository = VehicleRepositoryImpl(
-                                        remoteDataSource: dataSource);
-
-                                    final createDriverUseCase =
-                                        CreateVehicle(repository);
-
-                                    try {
-                                      await createDriverUseCase(vehicle);
-                                      // Clear the text fields
-                                      plateVehicle.clear();
-                                      modelVehicle.clear();
-                                      yearVehicle.clear();
-                                      soatVehicle.clear();
-                                      tecnicoMecanicaVehicle.clear();
-                                      Navigator.pushReplacement(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              VehicleDriverScreen(),
+                                            return GestureDetector(
+                                              onTap: () =>
+                                                  vm.selectVehicle(vehicle),
+                                              child: Container(
+                                                width: 70,
+                                                margin:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 8),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 12,
+                                                        horizontal: 8),
+                                                decoration: BoxDecoration(
+                                                  color: isSelected
+                                                      ? Colors.orange
+                                                      : Colors.white70,
+                                                  borderRadius:
+                                                      BorderRadius.circular(18),
+                                                  border: Border.all(
+                                                    color: isSelected
+                                                        ? Colors.orange
+                                                        : Colors.white,
+                                                    width: 2,
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Image.asset(
+                                                      vehicle.iconPath,
+                                                      width: 30,
+                                                      height: 30,
+                                                      color: isSelected
+                                                          ? Colors.white
+                                                          : Colors.black,
+                                                    ),
+                                                    const SizedBox(height: 8),
+                                                    Text(
+                                                      vehicle.name,
+                                                      style: TextStyle(
+                                                          color: isSelected
+                                                              ? Colors.white
+                                                              : Colors.black,
+                                                          fontSize: 8,
+                                                          fontWeight: isSelected
+                                                              ? FontWeight.bold
+                                                              : FontWeight
+                                                                  .normal),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
                                         ),
-                                      );
-                                    } catch (e) {
-                                      // Mostrar error en la UI
-                                      print('Error creating driver: $e');
-                                    }
-                                  },
-                                  text: 'Enviar')
-                            ],
-                          ),
-                        )),
-                  ],
-                ),
-              ),
-            ),
-          )
-        ],
-      ),
-    );
-  }
+                                      ),
 
-  DropDownMenu_TypeVehicle(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(15),
-      child: SizedBox(
-        width: 400,
-        child: Theme(
-          data: Theme.of(context).copyWith(
-            inputDecorationTheme: InputDecorationTheme(
-              hintStyle: TextStyle(color: Colors.grey.shade200),
-              enabledBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.white, width: 2),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.grey.shade200),
-              ),
-              labelStyle: const TextStyle(
-                color: Color(0xfff7e6ff),
-              ),
+                                      // Plate Vehicle TEXT//
+                                      const SizedBox(height: 20),
+                                      const Center(
+                                        child: MyText(
+                                            texto: 'Placa del Vehiculo:',
+                                            fontSizeText: 12),
+                                      ),
+                                      const SizedBox(height: 8),
+
+                                      // Pinput for Plate Vehicle //
+                                      Center(
+                                        child: Pinput(
+                                          controller:
+                                              vm.plateController, // bind to VM
+                                          length: 6,
+                                          keyboardType: TextInputType.text,
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter.allow(
+                                                RegExp('[A-Za-z0-9]')),
+                                            UpperCaseTextFormatter(),
+                                          ],
+                                          defaultPinTheme: defaultPinTheme,
+                                          onCompleted: (String value) {
+                                            // optional: you can react immediately
+                                            // vm.plateController.text = value; // not required
+                                          },
+                                        ),
+                                      ),
+
+                                      const SizedBox(height: 16),
+
+                                      const Center(
+                                        child: MyText(
+                                            texto: 'Año del Vehiculo:',
+                                            fontSizeText: 12),
+                                      ),
+                                      const SizedBox(height: 10),
+
+                                      Center(
+                                        child: Pinput(
+                                          controller: vm.yearController,
+                                          length: 4,
+                                          keyboardType: TextInputType.number,
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter
+                                                .digitsOnly
+                                          ],
+                                          defaultPinTheme: defaultPinTheme,
+                                        ),
+                                      ),
+
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                              'lib/Images/icon_modelCar.png',
+                                              width: 28,
+                                              height: 28,
+                                              color: Colors.white),
+                                          Flexible(
+                                            flex: 1,
+                                            child: MyTextField(
+                                              controller: vm.modelController,
+                                              obscureText: false,
+                                              hintText: '"Spark GT"',
+                                              keyboardType: TextInputType.text,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const Center(
+                                          child: MyText(
+                                              texto: 'Modelo Vehiculo',
+                                              fontSizeText: 11)),
+
+                                      // SOAT date input - bind to VM
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                              'lib/Images/icon_calendar.png',
+                                              width: 28,
+                                              height: 28,
+                                              color: Colors.white),
+                                          Flexible(
+                                            flex: 1,
+                                            child: MyTextFieldDate(
+                                              controller: vm.soatController,
+                                              obscureText: false,
+                                              hintText: 'Expiración SOAT',
+                                              isDate: true,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+
+                                      const Center(
+                                        child: MyText(
+                                            texto: 'Expiracion SOAT',
+                                            fontSizeText: 11),
+                                      ),
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                              'lib/Images/icon_calendar.png',
+                                              width: 28,
+                                              height: 28,
+                                              color: Colors.white),
+                                          Flexible(
+                                            flex: 1,
+                                            child: MyTextFieldDate(
+                                              controller: vm.tecnicoController,
+                                              obscureText: false,
+                                              hintText:
+                                                  'Expiración Tecnicomecánica',
+                                              isDate: true,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const Center(
+                                        child: MyText(
+                                            texto: 'Expiracion Tecnicomecanica',
+                                            fontSizeText: 11),
+                                      ),
+
+                                      // show VM error if any
+                                      if (vm.errorMessage != null) ...[
+                                        const SizedBox(height: 12),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8.0),
+                                          child: Text(vm.errorMessage!,
+                                              style: const TextStyle(
+                                                  color: Colors.redAccent)),
+                                        ),
+                                      ],
+
+                                      const SizedBox(height: 20),
+
+                                      Center(
+                                        child: vm.isLoading
+                                            ? const CircularProgressIndicator()
+                                            : MyButton(
+                                                onTap: vm.canSave
+                                                    ? () async {
+                                                        final ok = await vm
+                                                            .saveVehicle();
+                                                        if (!mounted) return;
+                                                        if (ok) {
+                                                          ScaffoldMessenger.of(
+                                                                  context)
+                                                              .showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                'Guardado: ${vm.selectedVehicle!.name} - ${vm.vehiclePlate}',
+                                                              ),
+                                                            ),
+                                                          );
+                                                          // TODO: navegar o cerrar pantalla si es necesario
+                                                        } else {
+                                                          final msg =
+                                                              vm.errorMessage ??
+                                                                  'Error';
+                                                          showDialog(
+                                                            context: context,
+                                                            builder: (_) =>
+                                                                AlertDialog(
+                                                              title: const Text(
+                                                                  'Error'),
+                                                              content:
+                                                                  Text(msg),
+                                                            ),
+                                                          );
+                                                        }
+                                                      }
+                                                    : () {
+                                                        // If not savable, show a short validation message
+                                                        final msg = vm
+                                                                .errorMessage ??
+                                                            'Complete los campos requeridos';
+                                                        showDialog(
+                                                          context: context,
+                                                          builder: (_) =>
+                                                              AlertDialog(
+                                                            title: const Text(
+                                                                'Atención'),
+                                                            content: Text(msg),
+                                                          ),
+                                                        );
+                                                      },
+                                                text: 'Continuar',
+                                              ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              ],
             ),
-          ),
-          child: DropdownMenu<String>(
-            initialSelection: vehicleTypes.first,
-            label: const Text('Tipo de vehículo'),
-            textStyle: const TextStyle(
-                color: Color(0xfff7e6ff), fontWeight: FontWeight.bold),
-            onSelected: (String? value) {
-              setState(() {
-                selectedVehicle = value;
-              });
-            },
-            dropdownMenuEntries:
-                vehicleTypes.map<DropdownMenuEntry<String>>((String value) {
-              return DropdownMenuEntry<String>(value: value, label: value);
-            }).toList(),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
