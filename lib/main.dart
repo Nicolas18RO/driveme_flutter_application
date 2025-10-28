@@ -8,11 +8,18 @@ import 'package:drive_me_application_v02/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:drive_me_application_v02/Home Module/Screen/home_screen.dart';
+import 'package:mapbox_search/mapbox_search.dart'; // 👈 nuevo import
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // 👇 Inicializa la API de Mapbox Search (para autocompletar direcciones)
+  MapBoxSearch.init(
+    'pk.eyJ1Ijoibmljb2xhczExOHJvIiwiYSI6ImNtYmtjN2xwZzA3Z3Yya3B4cmpldXZsNWsifQ.5O7yMEJ2kWanOhBfugmNvw',
   );
 
   runApp(const MyApp());
@@ -27,7 +34,7 @@ class MyApp extends StatelessWidget {
       create: (_) => LoginViewModel(),
       child: const MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: VehicleDriverScreen(), //AuthScreen(),
+        home: HomeScreen(), //AuthScreen(),
       ),
     );
   }

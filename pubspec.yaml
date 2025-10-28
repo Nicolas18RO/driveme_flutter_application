@@ -17,6 +17,12 @@ dependencies:
   flutter_map: ^7.0.2
   latlong2: ^0.9.1
   provider: ^6.0.0
+  mapbox_search: ^4.3.2
+  location: ^7.0.1
+  iconsax_flutter: ^1.0.1
+
+
+
   
 
 dev_dependencies:
