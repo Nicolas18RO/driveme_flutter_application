@@ -1,5 +1,6 @@
 class InputValidator {
-  static const int maxLength = 2000;
+  /// Alineado con el límite enviado a Gemini (menos consumo / errores).
+  static const int maxLength = 300;
 
   static bool isNonEmpty(String text) => text.trim().isNotEmpty;
 

@@ -97,9 +97,14 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
     final chatState = ref.watch(chatProvider);
     final isSpanish = _currentLanguage == DetectedLanguage.spanish;
 
-    if (chatState.messages.isNotEmpty) {
-      _scrollToBottom();
-    }
+    ref.listen<ChatState>(chatProvider, (previous, next) {
+      if (previous == null) return;
+      final lenChanged = previous.messages.length != next.messages.length;
+      final replyArrived = previous.isLoading && !next.isLoading;
+      if (lenChanged || replyArrived) {
+        _scrollToBottom();
+      }
+    });
 
     return Scaffold(
       backgroundColor: Colors.transparent,

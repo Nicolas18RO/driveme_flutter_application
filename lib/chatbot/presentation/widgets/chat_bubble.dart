@@ -134,6 +134,7 @@ class ChatBubble extends StatelessWidget {
               selectable: true,
               shrinkWrap: true,
               softLineBreak: true,
+              fitContent: true,
               styleSheet: MarkdownStyleSheet(
                 p: const TextStyle(
                   color: ChatColors.botText,

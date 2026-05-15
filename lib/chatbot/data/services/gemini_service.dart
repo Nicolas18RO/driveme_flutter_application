@@ -8,6 +8,7 @@ import 'package:drive_me_application_v02/chatbot/data/models/chat_message.dart';
 import 'package:drive_me_application_v02/chatbot/data/models/gemini_request.dart';
 import 'package:drive_me_application_v02/chatbot/data/services/language_detector.dart';
 import 'package:drive_me_application_v02/chatbot/domain/prompts/system_prompt.dart';
+import 'package:drive_me_application_v02/chatbot/knowledge/driveme_knowledge_base.dart';
 
 class GeminiService {
   GeminiService({http.Client? httpClient})
@@ -36,15 +37,19 @@ class GeminiService {
       return GeminiResponse.error('Empty message');
     }
 
-    if (trimmed.length > 500) {
+    if (trimmed.length > 300) {
       return GeminiResponse.error('Message too long');
     }
 
     final lang = detectedLanguage ?? LanguageDetector.detect(trimmed);
+    final isSpanish = lang != DetectedLanguage.english;
 
-    /// Prompt simplificado para reducir consumo de tokens
+    final grounding =
+        DriveMeKnowledgeBase.groundingForModel(trimmed, isSpanish);
+
     final systemPrompt = DriveMeSystemPrompt.build(
       detectedLanguage: LanguageDetector.toLabel(lang),
+      grounding: grounding,
     );
 
     var prior = conversationHistory
@@ -56,14 +61,12 @@ class GeminiService {
         )
         .toList();
 
-    /// Evita duplicar el último mensaje del usuario
     if (prior.isNotEmpty &&
         prior.last.isUser &&
         prior.last.text.trim() == trimmed) {
       prior = prior.sublist(0, prior.length - 1);
     }
 
-    /// Toma SOLO los últimos mensajes relevantes
     final limitedPrior = prior.length > ChatbotConfig.maxConversationHistory
         ? prior.sublist(
             prior.length - ChatbotConfig.maxConversationHistory,
@@ -82,50 +85,89 @@ class GeminiService {
       maxTokens: ChatbotConfig.maxTokens,
     );
 
-    /// Pequeño delay anti-spam para evitar rate limit
-    await Future.delayed(const Duration(milliseconds: 800));
-
-    return _makeApiCall(request);
+    return _makeApiCallWithRetries(
+      request,
+      isSpanish: isSpanish,
+      userMessage: trimmed,
+    );
   }
 
-  Future<GeminiResponse> _makeApiCall(GeminiRequest request) async {
+  /// Reintenta ante 429 / timeout / errores de red para evitar cortes en demo.
+  /// Si sigue fallando, devuelve un texto corto útil (no "demasiadas solicitudes").
+  Future<GeminiResponse> _makeApiCallWithRetries(
+    GeminiRequest request, {
+    required bool isSpanish,
+    required String userMessage,
+  }) async {
     final url = Uri.parse(
       '${ChatbotConfig.geminiBaseUrl}/${ChatbotConfig.geminiModel}:generateContent'
       '?key=${ChatbotConfig.geminiApiKey}',
     );
 
-    try {
-      final response = await _client
-          .post(
-            url,
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode(request.toJson()),
-          )
-          .timeout(ChatbotConfig.requestTimeout);
+    const maxAttempts = 4;
+    var lastRetriable = false;
 
-      if (response.statusCode == 200) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-        return GeminiResponse.fromJson(json);
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      if (attempt > 0) {
+        await Future.delayed(Duration(milliseconds: 450 * attempt));
       }
+      try {
+        final response = await _client
+            .post(
+              url,
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: jsonEncode(request.toJson()),
+            )
+            .timeout(ChatbotConfig.requestTimeout);
 
-      if (response.statusCode == 429) {
-        return GeminiResponse.error('rate_limit');
+        if (response.statusCode == 200) {
+          final parsed = GeminiResponse.fromJson(
+            jsonDecode(response.body) as Map<String, dynamic>,
+          );
+          if (!parsed.isError) {
+            return parsed;
+          }
+          // Respuesta 200 pero sin texto (p. ej. bloqueo): no reintentar en bucle infinito
+          return parsed;
+        }
+
+        if (response.statusCode == 429) {
+          lastRetriable = true;
+          continue;
+        }
+
+        if (response.statusCode == 401 || response.statusCode == 403) {
+          return GeminiResponse.error('auth');
+        }
+
+        if (response.statusCode >= 500 && response.statusCode < 600) {
+          lastRetriable = true;
+          continue;
+        }
+
+        return GeminiResponse.error('http_${response.statusCode}');
+      } on TimeoutException {
+        lastRetriable = true;
+        continue;
+      } catch (_) {
+        lastRetriable = true;
+        continue;
       }
-
-      if (response.statusCode == 401 ||
-          response.statusCode == 403) {
-        return GeminiResponse.error('auth');
-      }
-
-      return GeminiResponse.error(
-        'http_${response.statusCode}',
-      );
-    } on TimeoutException {
-      return GeminiResponse.error('timeout');
-    } catch (e) {
-      return GeminiResponse.error('network: $e');
     }
+
+    if (lastRetriable) {
+      final offline = DriveMeKnowledgeBase.offlineReplyIfAvailable(
+        userMessage,
+        isSpanish,
+      );
+      if (offline != null) {
+        return GeminiResponse(text: offline);
+      }
+      return GeminiResponse.error('service_unavailable');
+    }
+
+    return GeminiResponse.error('timeout');
   }
 }

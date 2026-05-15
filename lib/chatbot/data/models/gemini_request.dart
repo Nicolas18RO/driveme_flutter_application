@@ -3,8 +3,8 @@ class GeminiRequest {
     required this.systemPrompt,
     required this.conversationHistory,
     required this.userMessage,
-    this.temperature = 0.1,
-    this.maxTokens = 300,
+    this.temperature = 0.2,
+    this.maxTokens = 320,
   });
 
   final String systemPrompt;
@@ -32,8 +32,8 @@ class GeminiRequest {
       'generationConfig': {
         'temperature': temperature,
         'maxOutputTokens': maxTokens,
-        'topP': 0.8,
-        'topK': 30,
+        'topP': 0.85,
+        'topK': 24,
       },
       'safetySettings': [
         {
@@ -95,21 +95,26 @@ class GeminiResponse {
           errorMessage: 'empty_parts',
         );
       }
-      final part0 = parts.first;
-      if (part0 is! Map<String, dynamic> || part0['text'] is! String) {
-        return GeminiResponse(
-          text: '',
-          isError: true,
-          errorMessage: 'no_text',
-        );
+      final buffer = StringBuffer();
+      for (final raw in parts) {
+        if (raw is! Map<String, dynamic>) continue;
+        final t = raw['text'];
+        if (t is String && t.isNotEmpty) {
+          if (buffer.isNotEmpty) buffer.writeln();
+          buffer.write(t);
+        }
       }
-      final text = (part0['text'] as String).trim();
+      var text = buffer.toString().trim();
       if (text.isEmpty) {
         return GeminiResponse(
           text: '',
           isError: true,
           errorMessage: 'empty_text',
         );
+      }
+      final finish = first['finishReason'];
+      if (finish == 'MAX_TOKENS' && !text.endsWith('…') && !text.endsWith('...')) {
+        text = '$text…';
       }
       return GeminiResponse(text: text);
     } catch (e) {

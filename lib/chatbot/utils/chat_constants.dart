@@ -48,22 +48,32 @@ class ChatStrings {
       '¿Cómo puedo ayudarte hoy?';
 
   static const String errorEn =
-      'Sorry, I can\'t respond right now. Please try again in a few seconds.';
+      'Something went wrong. Check your internet or try again in a moment.';
   static const String errorEs =
-      'Lo siento, en este momento no puedo responder. Intenta nuevamente en unos segundos.';
+      'Algo salió mal. Revisa tu internet o vuelve a intentar en un momento.';
 
   static const String timeoutEn =
-      'The request took too long. Please check your connection and try again.';
+      'The connection is slow. Check Wi‑Fi or mobile data and try again.';
   static const String timeoutEs =
-      'La solicitud tardó demasiado. Verifica tu conexión e intenta de nuevo.';
+      'La conexión va lenta. Revisa Wi‑Fi o datos móviles e inténtalo otra vez.';
 
   static const String noKeyEn =
-      'The chatbot is not configured yet. Add your Gemini API key in assets/chatbot.env.';
+      'Chat needs setup: add your Gemini key in assets/chatbot.env (see README).';
   static const String noKeyEs =
-      'El chatbot no está configurado aún. Añade tu clave de Gemini en assets/chatbot.env.';
+      'El chat necesita configuración: pon tu clave de Gemini en assets/chatbot.env (ver README).';
 
-  static const String rateLimitEn =
-      'Too many requests. Please wait a moment and try again.';
-  static const String rateLimitEs =
-      'Demasiadas solicitudes. Espera un momento e intenta de nuevo.';
+  static const String authEn =
+      'The API key was rejected. Check it in assets/chatbot.env and try again.';
+  static const String authEs =
+      'La clave de la API no es válida. Revísala en assets/chatbot.env e inténtalo de nuevo.';
+
+  static const String messageTooLongEn =
+      'Please use a shorter message (max ~300 characters).';
+  static const String messageTooLongEs =
+      'Usa un mensaje más corto (máx. ~300 caracteres).';
+
+  static const String serviceUnavailableEn =
+      'I could not reach the assistant right now. Wait a few seconds and send your question again.';
+  static const String serviceUnavailableEs =
+      'No pude conectar con el asistente en este momento. Espera unos segundos y vuelve a enviar tu pregunta.';
 }

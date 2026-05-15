@@ -1,6 +1,7 @@
-/// Base de conocimiento estructurada para el chatbot DriveMe.
-/// Se inyecta como contexto adicional en el prompt cuando aplica.
+/// Base de conocimiento para ARIA: hechos verificables y respuestas offline por tema.
 class DriveMeKnowledgeBase {
+  DriveMeKnowledgeBase._();
+
   static const Map<String, String> spanishFAQs = {
     '¿qué es driveme?':
         'DriveMe es una plataforma de movilidad urbana inteligente que conecta a usuarios '
@@ -100,35 +101,151 @@ class DriveMeKnowledgeBase {
         '• Technology used to support human wellbeing',
   };
 
-  static String getRelevantContext(String userMessage) {
-    final lower = userMessage.toLowerCase();
+  /// Texto de referencia para el modelo (compacto).
+  static const String _transhumanGroundingEs =
+      'Declaración de persona transhumana (marco que inspira a DriveMe/ARIA, difundido en '
+      'ámbito académico colombiano, p. ej. Universidad de Cundinamarca): la persona como '
+      'sujeto libre, autónomo y responsable en diálogo con la ciencia y la tecnología; énfasis '
+      'en dignidad humana, bienestar, equilibrio emocional y social, innovación ética y '
+      'comunidad en armonía. No es “transhumanismo” de ciencia ficción; es reflexión ética '
+      'sobre tecnología al servicio de las personas.';
 
-    if (lower.contains('taxi') ||
-        lower.contains('solicitar') ||
-        lower.contains('request')) {
-      return 'CONTEXT: User is asking about the taxi request process.';
+  static const String _transhumanGroundingEn =
+      'Transhuman person declaration (framework inspiring DriveMe/ARIA, promoted in Colombian '
+      'academic circles, e.g. University of Cundinamarca): the person as free, autonomous and '
+      'responsible in dialogue with science and technology; emphasis on human dignity, '
+      'wellbeing, emotional and social balance, ethical innovation and harmonious community. '
+      'It is not sci‑fi transhumanism; it is ethical reflection on technology serving people.';
+
+  /// Respuesta offline completa (si la API no está disponible).
+  static const String transhumanAnswerEs =
+      'La **declaración de persona transhumana**, en la línea que DriveMe toma como referencia '
+      '(difusión académica vinculada a la Universidad de Cundinamarca), habla de la persona '
+      'como **libre, autónoma y responsable** en el uso consciente de la ciencia y la tecnología: '
+      'no se trata de “dejar de ser humano”, sino de **perfeccionarse con ética**, cuidando la '
+      'dignidad, el bienestar emocional y social, la innovación responsable y la vida en comunidad '
+      'en paz y armonía. En DriveMe ese marco orienta el mensaje de movilidad consciente: '
+      'tecnología útil, respetuosa y al servicio de las personas.';
+
+  static const String transhumanAnswerEn =
+      'The **transhuman person declaration**, in the sense DriveMe references (academic outreach '
+      'linked to the University of Cundinamarca), describes the person as **free, autonomous and '
+      'responsible** in the conscious use of science and technology: not about “stopping being '
+      'human”, but about **developing with ethics**, protecting dignity, emotional and social '
+      'wellbeing, responsible innovation and peaceful community life. In DriveMe that framework '
+      'guides conscious mobility: technology that is useful, respectful and people‑centered.';
+
+  static bool _isTranshumanTopic(String q) {
+    if (q.contains('transhuman') ||
+        q.contains('transhumano') ||
+        q.contains('transhumana') ||
+        q.contains('transhumanism')) {
+      return true;
     }
-    if (lower.contains('segur') ||
-        lower.contains('safe') ||
-        lower.contains('protect')) {
-      return 'CONTEXT: User is asking about safety and user protection features.';
+    if (q.contains('cundinamarca') || q.contains('ucundinamarca')) {
+      return true;
     }
-    if (lower.contains('tecnolog') ||
-        lower.contains('technolog') ||
-        lower.contains('flutter')) {
-      return 'CONTEXT: User is asking about DriveMe\'s technology stack.';
+    if (q.contains('persona trans')) {
+      return true;
     }
-    if (lower.contains('chatbot') ||
-        lower.contains('ia') ||
-        lower.contains('ai') ||
-        lower.contains('aria')) {
-      return 'CONTEXT: User is asking about the AI chatbot itself.';
+    if ((q.contains('declaración') || q.contains('declaracion')) &&
+        (q.contains('trans') ||
+            q.contains('persona') ||
+            q.contains('humana') ||
+            q.contains('humano'))) {
+      return true;
     }
-    if (lower.contains('viaj') ||
-        lower.contains('trip') ||
-        lower.contains('histor')) {
-      return 'CONTEXT: User is asking about trip history and tracking.';
+    if (q.contains('libre') &&
+        (q.contains('autónom') || q.contains('autonom')) &&
+        (q.contains('responsable') ||
+            q.contains('dialogo') ||
+            q.contains('diálogo'))) {
+      return true;
     }
-    return '';
+    if (q.contains('free') &&
+        q.contains('autonom') &&
+        q.contains('responsible') &&
+        q.contains('dialogue')) {
+      return true;
+    }
+    return false;
+  }
+
+  static bool _isAppHowToTopic(String q) {
+    return q.contains('taxi') ||
+        q.contains('solicit') ||
+        q.contains('pedir') ||
+        q.contains('viaje') ||
+        q.contains('mapa') ||
+        q.contains('ubicacion') ||
+        q.contains('ubicación') ||
+        q.contains('request') ||
+        q.contains('ride') ||
+        q.contains('trip') ||
+        q.contains('map') ||
+        q.contains('account') ||
+        q.contains('cuenta') ||
+        q.contains('login') ||
+        q.contains('registr');
+  }
+
+  /// Hechos que el modelo debe integrar (reduce respuestas genéricas erróneas).
+  static String groundingForModel(String userMessage, bool isSpanish) {
+    final q = userMessage.toLowerCase();
+    final parts = <String>[];
+
+    if (_isTranshumanTopic(q)) {
+      parts.add(isSpanish ? _transhumanGroundingEs : _transhumanGroundingEn);
+    }
+    if (_isAppHowToTopic(q)) {
+      parts.add(
+        isSpanish
+            ? 'DriveMe: app Flutter con mapa y GPS; el usuario solicita el servicio desde la '
+                'pantalla principal confirmando ubicación y destino según la versión.'
+            : 'DriveMe: Flutter app with map and GPS; the user requests a ride from the main '
+                'screen by confirming location and destination depending on the build.',
+      );
+    }
+
+    return parts.join('\n\n');
+  }
+
+  /// Respuesta local si Gemini no responde (solo temas que controlamos con texto fijo).
+  static String? offlineReplyIfAvailable(String userMessage, bool isSpanish) {
+    final q = userMessage.toLowerCase().trim();
+
+    if (_isTranshumanTopic(q)) {
+      return isSpanish ? transhumanAnswerEs : transhumanAnswerEn;
+    }
+
+    final faqs = isSpanish ? spanishFAQs : englishFAQs;
+    for (final entry in faqs.entries) {
+      final key = entry.key;
+      final keywords = key
+          .replaceAll('?', '')
+          .replaceAll('¿', '')
+          .split(' ')
+          .where((w) => w.length > 3)
+          .toList();
+      final hit = keywords.isNotEmpty && keywords.every((w) => q.contains(w));
+      if (hit) {
+        return entry.value;
+      }
+    }
+
+    if (q.contains('driveme') &&
+        (q.contains('qué') || q.contains('que ') || q.contains('what'))) {
+      return isSpanish
+          ? spanishFAQs['¿qué es driveme?']!
+          : englishFAQs['what is driveme?']!;
+    }
+
+    return null;
+  }
+
+  @Deprecated('Usar groundingForModel u offlineReplyIfAvailable.')
+  static String getRelevantContext(String userMessage) {
+    final g = groundingForModel(userMessage, true);
+    return g.isEmpty ? '' : 'CONTEXT:\n$g';
   }
 }

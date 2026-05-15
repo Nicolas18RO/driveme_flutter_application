@@ -69,11 +69,22 @@ class ChatNotifier extends StateNotifier<ChatState> {
     if (code == 'timeout') {
       return es ? ChatStrings.timeoutEs : ChatStrings.timeoutEn;
     }
-    if (code == 'rate_limit') {
-      return es ? ChatStrings.rateLimitEs : ChatStrings.rateLimitEn;
+    if (code == 'auth') {
+      return es ? ChatStrings.authEs : ChatStrings.authEn;
     }
     if (code == 'API not configured') {
       return es ? ChatStrings.noKeyEs : ChatStrings.noKeyEn;
+    }
+    if (code == 'Message too long') {
+      return es ? ChatStrings.messageTooLongEs : ChatStrings.messageTooLongEn;
+    }
+    if (code == 'Empty message') {
+      return es ? 'Escribe un mensaje breve.' : 'Please write a short message.';
+    }
+    if (code == 'service_unavailable') {
+      return es
+          ? ChatStrings.serviceUnavailableEs
+          : ChatStrings.serviceUnavailableEn;
     }
     return es ? ChatStrings.errorEs : ChatStrings.errorEn;
   }
@@ -130,16 +141,10 @@ class ChatNotifier extends StateNotifier<ChatState> {
       return;
     }
 
- String formattedText = response.text.trim();
-
-if (formattedText.length > 220) {
-  formattedText = '${formattedText.substring(0, 220)}...';
-}
-
-final botResponse = ChatMessage(
-  text: formattedText,
-  sender: MessageSender.bot,
-);
+    final botResponse = ChatMessage(
+      text: response.text.trim(),
+      sender: MessageSender.bot,
+    );
 
     state = state.copyWith(
       messages: [...withoutTyping, botResponse],
