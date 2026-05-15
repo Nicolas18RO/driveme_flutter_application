@@ -2,14 +2,24 @@ import 'package:drive_me_application_v02/Login%20Module/Model/login_view_model.d
 import 'package:drive_me_application_v02/Login%20Module/View/auth_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' hide ChangeNotifierProvider;
 import 'package:provider/provider.dart';
+import 'package:drive_me_application_v02/Home Module/Screen/home_screen.dart';
 
 void main() async {
-  WidgetsFlutterBinding
-      .ensureInitialized(); // <-- ensure platform channels ready
-  await Firebase
-      .initializeApp(); // initialize firebase before using FirebaseAuth
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await dotenv.load(fileName: 'assets/chatbot.env');
+  } catch (_) {
+    // Permite ejecutar la app sin el asset en entornos atípicos; el chatbot avisará si falta la clave.
+  }
+  await Firebase.initializeApp();
+  runApp(
+    const ProviderScope(
+      child: MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -21,7 +31,7 @@ class MyApp extends StatelessWidget {
       create: (_) => LoginViewModel(),
       child: const MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: AuthScreen(), // your auth screen uses FirebaseAuth
+        home: HomeScreen(), // your auth screen uses FirebaseAuth
       ),
     );
   }

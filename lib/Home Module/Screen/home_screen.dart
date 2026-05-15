@@ -1,4 +1,4 @@
-import 'package:drive_me_application_v02/Componets/MyText.dart';
+import 'package:drive_me_application_v02/chatbot/presentation/widgets/chatbot_fab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -14,6 +14,8 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: const ChatbotFAB(),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: FlutterMap(
         options: const MapOptions(
             initialCenter: myPosition,
