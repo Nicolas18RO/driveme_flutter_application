@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide ChangeNotifierProvider;
 import 'package:provider/provider.dart';
 import 'package:drive_me_application_v02/Home Module/Screen/home_screen.dart';
+import 'package:drive_me_application_v02/User Module/Driver/Screen/home_screen_driver.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +32,7 @@ class MyApp extends StatelessWidget {
       create: (_) => LoginViewModel(),
       child: const MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: HomeScreen(), // your auth screen uses FirebaseAuth
+        home: HomeScreenDriver(), // your auth screen uses FirebaseAuth
       ),
     );
   }
