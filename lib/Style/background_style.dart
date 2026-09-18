@@ -19,6 +19,7 @@ class Logo extends StatelessWidget {
   }
 }
 
+// ignore: camel_case_types
 class Text_Continua_Con extends StatelessWidget {
   const Text_Continua_Con({super.key});
 
@@ -54,9 +55,14 @@ class Text_Continua_Con extends StatelessWidget {
 
 class ContainerBlur extends StatelessWidget {
   final Widget child;
+  final double? height;
+  final double? width;
+
   const ContainerBlur({
     super.key,
     required this.child,
+    this.height,
+    this.width,
   });
 
   @override
@@ -66,8 +72,8 @@ class ContainerBlur extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
-          width: 300,
-          height: 480,
+          width: width ?? 320,
+          height: height ?? 500,
           decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.2),
               borderRadius: BorderRadius.circular(40)),

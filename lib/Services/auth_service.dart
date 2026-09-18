@@ -2,21 +2,70 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
-  //Inicio de seseion con Google
-  singInWithGoogle() async {
-    //Inicio de sesion interactivo en proceso
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  // Stream de estado de autenticación
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
+
+  // Usuario actual
+  User? get currentUser => _auth.currentUser;
+
+  // Inicio de sesión con Email y Contraseña
+  Future<UserCredential> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    return await _auth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  // Registro con Email y Contraseña
+  Future<UserCredential> createUserWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    return await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  // Inicio de sesión con Google
+  Future<UserCredential?> singInWithGoogle() async {
     final GoogleSignInAccount? gUser = await GoogleSignIn().signIn();
+    if (gUser == null) return null;
 
-    //Obtencion de detalles de Autentificación
-    final GoogleSignInAuthentication gAuth = await gUser!.authentication;
-
-    //Crear una nueva credencial para el usuario
+    final GoogleSignInAuthentication gAuth = await gUser.authentication;
     final credential = GoogleAuthProvider.credential(
       accessToken: gAuth.accessToken,
       idToken: gAuth.idToken,
     );
 
-    //Finalmente, se inicia sesion
-    return await FirebaseAuth.instance.signInWithCredential(credential);
+    return await _auth.signInWithCredential(credential);
+  }
+
+  // Enviar correo de verificación
+  Future<void> sendEmailVerification(User user) async {
+    await user.sendEmailVerification();
+  }
+
+  // Recargar usuario para refrescar emailVerified
+  Future<User?> reloadUser() async {
+    final user = _auth.currentUser;
+    if (user != null) {
+      await user.reload();
+      return _auth.currentUser;
+    }
+    return null;
+  }
+
+  // Cerrar sesión
+  Future<void> signOut() async {
+    await Future.wait([
+      _auth.signOut(),
+      GoogleSignIn().signOut(),
+    ]);
   }
 }

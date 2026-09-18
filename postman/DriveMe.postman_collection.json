@@ -1,0 +1,420 @@
+{
+  "info": {
+    "_postman_id": "c928b5e4-2391-447e-a0e2-63bfa8994a51",
+    "name": "DriveMe API - Pruebas de Integración y Seguridad (Ubaté)",
+    "description": "Colección completa de pruebas para el proyecto de grado DriveMe (Universidad de Cundinamarca, PGC 8). Cubre Firebase Auth REST, Cloud Firestore REST, Firebase Realtime Database REST y Pruebas Negativas de Reglas de Seguridad.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Firebase Auth REST",
+      "item": [
+        {
+          "name": "1.1 Iniciar Sesión (Sign In with Email & Password)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains idToken and localId\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('idToken');",
+                  "    pm.expect(json).to.have.property('localId');",
+                  "    ",
+                  "    // Persistir variables de sesión para las peticiones subsecuentes",
+                  "    pm.environment.set(\"id_token\", json.idToken);",
+                  "    pm.environment.set(\"refresh_token\", json.refreshToken);",
+                  "    pm.environment.set(\"local_id\", json.localId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\",\n  \"returnSecureToken\": true\n}"
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebase_api_key}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signInWithPassword"],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{firebase_api_key}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.2 Enviar Correo de Verificación (OOB Code)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 or 400 (if rate limited)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestType\": \"VERIFY_EMAIL\",\n  \"idToken\": \"{{id_token}}\"\n}"
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key={{firebase_api_key}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:sendOobCode"],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{firebase_api_key}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "1.3 Consultar Estado de Verificación del Usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"User record contains email and verification flag\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.users).to.be.an('array');",
+                  "    pm.expect(json.users[0]).to.have.property('email');",
+                  "    pm.expect(json.users[0]).to.have.property('emailVerified');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"{{id_token}}\"\n}"
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key={{firebase_api_key}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:lookup"],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{firebase_api_key}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Cloud Firestore REST",
+      "item": [
+        {
+          "name": "2.1 Obtener Perfil de Usuario en Firestore",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 or 404\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{id_token}}"
+              }
+            ],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{project_id}}/databases/(default)/documents/users/{{local_id}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": ["v1", "projects", "{{project_id}}", "databases", "(default)", "documents", "users", "{{local_id}}"]
+            }
+          }
+        },
+        {
+          "name": "2.2 Crear Solicitud de Viaje en Ubaté (COP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 or 403 (if unverified email rule triggers)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 403]);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    pm.test(\"Document created with Ubaté route\", function () {",
+                  "        pm.expect(json.fields.originAddress.stringValue).to.include(\"Ubaté\");",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{id_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fields\": {\n    \"passengerId\": { \"stringValue\": \"{{local_id}}\" },\n    \"passengerEmail\": { \"stringValue\": \"{{test_email}}\" },\n    \"passengerName\": { \"stringValue\": \"Estudiante UdeC\" },\n    \"originAddress\": { \"stringValue\": \"Parque Principal, Carrera 7, Ubaté\" },\n    \"originLat\": { \"doubleValue\": 5.3082 },\n    \"originLng\": { \"doubleValue\": -73.8169 },\n    \"destAddress\": { \"stringValue\": \"Hospital El Salvador, Calle 9, Ubaté\" },\n    \"destLat\": { \"doubleValue\": 5.3125 },\n    \"destLng\": { \"doubleValue\": -73.8198 },\n    \"fareTotalCop\": { \"integerValue\": \"6500\" },\n    \"distanceKm\": { \"doubleValue\": 1.4 },\n    \"durationMinutes\": { \"integerValue\": \"6\" },\n    \"status\": { \"stringValue\": \"requested\" },\n    \"createdAt\": { \"timestampValue\": \"2026-09-17T23:20:00Z\" }\n  }\n}"
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{project_id}}/databases/(default)/documents/rides",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": ["v1", "projects", "{{project_id}}", "databases", "(default)", "documents", "rides"]
+            }
+          }
+        },
+        {
+          "name": "2.3 Listar Viajes en Firestore",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{id_token}}"
+              }
+            ],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{project_id}}/databases/(default)/documents/rides?pageSize=10",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": ["v1", "projects", "{{project_id}}", "databases", "(default)", "documents", "rides"],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Realtime Database REST",
+      "item": [
+        {
+          "name": "3.1 Actualizar Ubicación GPS en Tiempo Real (Ubaté)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains updated coordinates\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.latitude).to.eql(5.3082);",
+                  "    pm.expect(json.longitude).to.eql(-73.8169);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 5.3082,\n  \"longitude\": -73.8169,\n  \"updatedAt\": 1789710000000,\n  \"driverName\": \"Conductor Ubaté 01\",\n  \"isOnline\": true\n}"
+            },
+            "url": {
+              "raw": "{{database_url}}/drivers/{{local_id}}/location.json?auth={{id_token}}",
+              "host": ["{{database_url}}"],
+              "path": ["drivers", "{{local_id}}", "location.json"],
+              "query": [
+                {
+                  "key": "auth",
+                  "value": "{{id_token}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.2 Leer Ubicación de Conductor en Realtime DB",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{database_url}}/drivers/{{local_id}}/location.json?auth={{id_token}}",
+              "host": ["{{database_url}}"],
+              "path": ["drivers", "{{local_id}}", "location.json"],
+              "query": [
+                {
+                  "key": "auth",
+                  "value": "{{id_token}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Pruebas Negativas de Seguridad (Rules Validation)",
+      "item": [
+        {
+          "name": "4.1 Petición No Autenticada a Firestore (Debe Fallar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Expect 401 Unauthorized or 403 Forbidden without token\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{project_id}}/databases/(default)/documents/users/random_hacker_uid",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": ["v1", "projects", "{{project_id}}", "databases", "(default)", "documents", "users", "random_hacker_uid"]
+            }
+          }
+        },
+        {
+          "name": "4.2 Petición No Autenticada a Realtime Database (Debe Fallar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Expect 401 Unauthorized for unauthenticated RTDB write\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unauthorized_key\": \"injected_payload\"\n}"
+            },
+            "url": {
+              "raw": "{{database_url}}/admin_security_test.json",
+              "host": ["{{database_url}}"],
+              "path": ["admin_security_test.json"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

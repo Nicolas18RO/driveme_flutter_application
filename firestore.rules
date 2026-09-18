@@ -1,0 +1,250 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─────────────────────────────────────────
+    // Helpers
+    // ─────────────────────────────────────────
+
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function correoVerificado() {
+      return autenticado() && request.auth.token.email_verified == true;
+    }
+
+    function esDueno(uid) {
+      return autenticado() && request.auth.uid == uid;
+    }
+
+    function existeUsuario(uid) {
+      return exists(/databases/$(database)/documents/usuarios/$(uid));
+    }
+
+    function rolDe(uid) {
+      return get(/databases/$(database)/documents/usuarios/$(uid)).data.rol;
+    }
+
+    function esConductor(uid) {
+      return existeUsuario(uid) && rolDe(uid) == 'conductor';
+    }
+
+    function esPasajero(uid) {
+      return existeUsuario(uid) && rolDe(uid) == 'pasajero';
+    }
+
+    function claveEsSubconjuntoDe(permitidas) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(permitidas);
+    }
+
+    function noToco(campos) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(campos);
+    }
+
+    function viaje() {
+      return resource.data;
+    }
+
+    function viajeNuevo() {
+      return request.resource.data;
+    }
+
+    // Transiciones de estado válidas para el campo "estado" de un viaje
+    function transicionValida(desde, hasta) {
+      return (desde == 'buscando' && hasta in ['asignado', 'sin_conductor', 'cancelado_pasajero']) ||
+        (desde == 'asignado' && hasta in ['en_camino_recogida', 'cancelado_pasajero', 'cancelado_conductor']) ||
+        (desde == 'en_camino_recogida' && hasta in ['esperando_pasajero', 'cancelado_pasajero', 'cancelado_conductor']) ||
+        (desde == 'esperando_pasajero' && hasta in ['en_curso', 'cancelado_pasajero', 'cancelado_conductor']) ||
+        (desde == 'en_curso' && hasta == 'completado');
+    }
+
+    // ─────────────────────────────────────────
+    // Colecciones actuales de Flutter (driveme)
+    // ─────────────────────────────────────────
+
+    // Reglas para perfiles de usuario actuales (users)
+    match /users/{userId} {
+      allow read: if autenticado();
+      allow write: if autenticado() && (request.auth.uid == userId || userId == 'conductor_demo_ubate');
+
+      // Subcolección de contactos de confianza del usuario
+      match /contactos/{contactoId} {
+        allow read, write: if autenticado() && request.auth.uid == userId;
+      }
+    }
+
+    // Reglas para viajes actuales (rides)
+    match /rides/{rideId} {
+      allow read: if autenticado();
+      allow create: if correoVerificado();
+      allow update: if autenticado();
+      allow delete: if false;
+    }
+
+    // ─────────────────────────────────────────
+    // Nuevos módulos (esquema en español)
+    // ─────────────────────────────────────────
+
+    // usuarios/{uid}
+    match /usuarios/{uid} {
+      allow read: if autenticado();
+
+      allow create: if esDueno(uid)
+        && viajeNuevo().uid == uid
+        && viajeNuevo().rol in ['pasajero', 'conductor']
+        && viajeNuevo().calificacionPromedio == 0
+        && viajeNuevo().totalViajes == 0
+        && viajeNuevo().estado == 'activo';
+
+      allow update: if esDueno(uid)
+        && noToco(['rol', 'calificacionPromedio', 'totalViajes', 'estado', 'uid']);
+
+      allow delete: if false;
+    }
+
+    // conductores/{uid}
+    match /conductores/{uid} {
+      allow read: if autenticado();
+
+      allow create: if esDueno(uid) && esConductor(uid)
+        && viajeNuevo().uid == uid
+        && viajeNuevo().estadoVerificacion == 'pendiente'
+        && viajeNuevo().disponible == false
+        && viajeNuevo().gananciasTotales == 0;
+
+      allow update: if esDueno(uid)
+        && noToco(['estadoVerificacion', 'gananciasTotales', 'uid']);
+
+      allow delete: if false;
+    }
+
+    // viajes/{viajeId}
+    match /viajes/{viajeId} {
+
+      allow read: if autenticado() && (
+        viaje().pasajeroId == request.auth.uid ||
+        viaje().conductorId == request.auth.uid ||
+        (viaje().estado == 'buscando' && esConductor(request.auth.uid))
+      );
+
+      allow create: if correoVerificado()
+        && esPasajero(request.auth.uid)
+        && viajeNuevo().pasajeroId == request.auth.uid
+        && viajeNuevo().conductorId == null
+        && viajeNuevo().estado == 'buscando'
+        && viajeNuevo().tarifaFinal == null
+        && viajeNuevo().calificadoPorPasajero == false
+        && viajeNuevo().calificadoPorConductor == false;
+
+      // Actualizaciones del PASAJERO
+      allow update: if autenticado()
+        && viaje().pasajeroId == request.auth.uid
+        && (
+          (
+            claveEsSubconjuntoDe(['estado', 'motivoCancelacion', 'fechas'])
+            && viaje().estado in ['buscando', 'asignado', 'en_camino_recogida']
+            && viajeNuevo().estado == 'cancelado_pasajero'
+          ) ||
+          (
+            claveEsSubconjuntoDe(['calificadoPorPasajero'])
+            && viajeNuevo().calificadoPorPasajero == true
+            && viaje().estado == 'completado'
+          )
+        );
+
+      // Actualizaciones del CONDUCTOR
+      allow update: if autenticado()
+        && esConductor(request.auth.uid)
+        && (
+          (
+            viaje().estado == 'buscando'
+            && viaje().conductorId == null
+            && claveEsSubconjuntoDe(['conductorId', 'conductorNombre', 'conductorTelefono', 'vehiculo', 'estado', 'fechas'])
+            && viajeNuevo().conductorId == request.auth.uid
+            && viajeNuevo().estado == 'asignado'
+          ) ||
+          (
+            viaje().conductorId == request.auth.uid
+            && claveEsSubconjuntoDe(['estado', 'fechas', 'motivoCancelacion', 'conductoresRechazaron'])
+            && transicionValida(viaje().estado, viajeNuevo().estado)
+            && noToco(['tarifaFinal', 'tarifaEstimada', 'pasajeroId'])
+          ) ||
+          (
+            viaje().conductorId == request.auth.uid
+            && claveEsSubconjuntoDe(['calificadoPorConductor'])
+            && viajeNuevo().calificadoPorConductor == true
+            && viaje().estado == 'completado'
+          )
+        );
+
+      allow delete: if false;
+
+      // Subcolección de chat del viaje
+      match /mensajes/{mensajeId} {
+        function viajePadre() {
+          return get(/databases/$(database)/documents/viajes/$(viajeId)).data;
+        }
+
+        function esParteDelViaje() {
+          return autenticado() && (
+            viajePadre().pasajeroId == request.auth.uid ||
+            viajePadre().conductorId == request.auth.uid
+          );
+        }
+
+        allow read: if esParteDelViaje();
+
+        allow create: if esParteDelViaje()
+          && request.resource.data.emisorId == request.auth.uid
+          && request.resource.data.texto is string
+          && request.resource.data.texto.size() > 0
+          && request.resource.data.texto.size() <= 1000
+          && viajePadre().estado in ['asignado', 'en_camino_recogida', 'esperando_pasajero', 'en_curso'];
+
+        allow update: if esParteDelViaje()
+          && claveEsSubconjuntoDe(['leido'])
+          && resource.data.emisorId != request.auth.uid;
+
+        allow delete: if false;
+      }
+    }
+
+    // calificaciones/{calificacionId}
+    match /calificaciones/{calificacionId} {
+      allow read: if autenticado();
+
+      allow create: if autenticado()
+        && request.resource.data.deUsuarioId == request.auth.uid
+        && request.resource.data.puntaje is int
+        && request.resource.data.puntaje >= 1
+        && request.resource.data.puntaje <= 5
+        && get(/databases/$(database)/documents/viajes/$(request.resource.data.viajeId)).data.estado == 'completado'
+        && (
+          get(/databases/$(database)/documents/viajes/$(request.resource.data.viajeId)).data.pasajeroId == request.auth.uid ||
+          get(/databases/$(database)/documents/viajes/$(request.resource.data.viajeId)).data.conductorId == request.auth.uid
+        );
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // configuracion/{doc}
+    match /configuracion/{doc} {
+      allow read: if autenticado();
+      allow write: if false;
+    }
+
+    // solicitudes_activas/{viajeId}
+    match /solicitudes_activas/{viajeId} {
+      allow read: if autenticado() && esConductor(request.auth.uid);
+      allow write: if false;
+    }
+
+    // Cualquier otra colección no declarada queda bloqueada por defecto.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

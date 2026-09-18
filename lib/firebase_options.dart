@@ -41,54 +41,51 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBOjAZ_HTNBNSl3dwonLrHzvFPAwsSnw_w',
-    appId: '1:318226051372:web:ec0de5554698ef514c3c89',
-    messagingSenderId: '318226051372',
-    projectId: 'proyectdriveme',
-    authDomain: 'proyectdriveme.firebaseapp.com',
-    storageBucket: 'proyectdriveme.firebasestorage.app',
+    apiKey: 'AIzaSyCS3kPg0SiaTeAqHRd87TLdQZHaIRf6y-M',
+    appId: '1:513578601613:web:ec0de5554698ef514c3c89',
+    messagingSenderId: '513578601613',
+    projectId: 'driveme-627a0',
+    authDomain: 'driveme-627a0.firebaseapp.com',
+    storageBucket: 'driveme-627a0.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyA6LctaWMhKPQ4YO-Qx_tdY067w20MkQXU',
-    appId: '1:318226051372:android:cb882f5abc7ce44c4c3c89',
-    messagingSenderId: '318226051372',
-    projectId: 'proyectdriveme',
-    storageBucket: 'proyectdriveme.firebasestorage.app',
+    apiKey: 'AIzaSyCS3kPg0SiaTeAqHRd87TLdQZHaIRf6y-M',
+    appId: '1:513578601613:android:79bbe6ddbd3264ff9726c4',
+    messagingSenderId: '513578601613',
+    projectId: 'driveme-627a0',
+    databaseURL: 'https://driveme-627a0-default-rtdb.firebaseio.com',
+    storageBucket: 'driveme-627a0.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBsjDPE-JnIT48EntBIg8b0y6vj41A2TLo',
-    appId: '1:318226051372:ios:0c01addfd0bedb624c3c89',
-    messagingSenderId: '318226051372',
-    projectId: 'proyectdriveme',
-    storageBucket: 'proyectdriveme.firebasestorage.app',
-    androidClientId:
-        '318226051372-kimjcfcrbbsdeinst4srgo27e2gj7dv3.apps.googleusercontent.com',
-    iosClientId:
-        '318226051372-unbgsvb8c5ltrv2dvv7nscph01idkkuh.apps.googleusercontent.com',
+    apiKey: 'AIzaSyBsy3l07wab68H0yOsyh4zdt1wZY80a1Ck',
+    appId: '1:513578601613:ios:8d6e4d73044434d79726c4',
+    messagingSenderId: '513578601613',
+    projectId: 'driveme-627a0',
+    databaseURL: 'https://driveme-627a0-default-rtdb.firebaseio.com',
+    storageBucket: 'driveme-627a0.firebasestorage.app',
+    iosClientId: '513578601613-7riuep8h07ecog2s9aligtlgemc813dg.apps.googleusercontent.com',
     iosBundleId: 'com.example.driveMeApplicationV02',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBsjDPE-JnIT48EntBIg8b0y6vj41A2TLo',
-    appId: '1:318226051372:ios:0c01addfd0bedb624c3c89',
-    messagingSenderId: '318226051372',
-    projectId: 'proyectdriveme',
-    storageBucket: 'proyectdriveme.firebasestorage.app',
-    androidClientId:
-        '318226051372-kimjcfcrbbsdeinst4srgo27e2gj7dv3.apps.googleusercontent.com',
-    iosClientId:
-        '318226051372-unbgsvb8c5ltrv2dvv7nscph01idkkuh.apps.googleusercontent.com',
+    apiKey: 'AIzaSyBsy3l07wab68H0yOsyh4zdt1wZY80a1Ck',
+    appId: '1:513578601613:ios:8d6e4d73044434d79726c4',
+    messagingSenderId: '513578601613',
+    projectId: 'driveme-627a0',
+    databaseURL: 'https://driveme-627a0-default-rtdb.firebaseio.com',
+    storageBucket: 'driveme-627a0.firebasestorage.app',
+    iosClientId: '513578601613-7riuep8h07ecog2s9aligtlgemc813dg.apps.googleusercontent.com',
     iosBundleId: 'com.example.driveMeApplicationV02',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyD6tysTocKDOkCls3k6argwqTJIKUhYtf8',
-    appId: '1:318226051372:web:36bd332912930c704c3c89',
-    messagingSenderId: '318226051372',
-    projectId: 'proyectdriveme',
-    authDomain: 'proyectdriveme.firebaseapp.com',
-    storageBucket: 'proyectdriveme.firebasestorage.app',
+    apiKey: 'AIzaSyCS3kPg0SiaTeAqHRd87TLdQZHaIRf6y-M',
+    appId: '1:513578601613:web:36bd332912930c704c3c89',
+    messagingSenderId: '513578601613',
+    projectId: 'driveme-627a0',
+    authDomain: 'driveme-627a0.firebaseapp.com',
+    storageBucket: 'driveme-627a0.firebasestorage.app',
   );
 }
